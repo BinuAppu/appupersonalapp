@@ -32,25 +32,19 @@
     </div>
 </div>
 
-<div class="dashboard-sort-control" role="group" aria-label="Sort dashboard items">
-    <span class="dashboard-sort-label">Sort items:</span>
-    <label>
-        <input type="radio" name="dashboardSort" value="last-commented">
-        <span>Last commented</span>
-    </label>
-    <label>
-        <input type="radio" name="dashboardSort" value="created" checked>
-        <span>Creation date</span>
-    </label>
-</div>
-
 <div class="dashboard-grid">
     {% for section_id in settings.section_order %}
     {% if section_id == 'tasks' %}
     <!-- Active Tasks Section -->
     <div class="section-container" data-section="tasks">
         <div class="section-header">
-            <h3 class="section-title">✅ Active Tasks</h3>
+            <div class="section-title-group">
+                <h3 class="section-title">✅ Active Tasks</h3>
+                <button type="button" class="dashboard-sort-toggle" id="dashboardSortToggle"
+                    aria-label="Toggle dashboard sort" aria-pressed="false" title="Sort by creation date">
+                    Sort: Creation date
+                </button>
+            </div>
             <div class="section-count-badges">
                 <span class="count-badge count-active">{{ counts.tasks_active }} active</span>
                 <span class="count-badge count-done">{{ counts.tasks_done }} done</span>
