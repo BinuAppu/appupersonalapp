@@ -32,6 +32,18 @@
     </div>
 </div>
 
+<div class="dashboard-sort-control" role="group" aria-label="Sort dashboard items">
+    <span class="dashboard-sort-label">Sort items:</span>
+    <label>
+        <input type="radio" name="dashboardSort" value="last-commented">
+        <span>Last commented</span>
+    </label>
+    <label>
+        <input type="radio" name="dashboardSort" value="created" checked>
+        <span>Creation date</span>
+    </label>
+</div>
+
 <div class="dashboard-grid">
     {% for section_id in settings.section_order %}
     {% if section_id == 'tasks' %}
@@ -51,6 +63,8 @@
             {% set needs_alert = (not task.comments) or (task.comments[-1].timestamp|days_since >= alert_days) %}
             <div class="item-card{% if needs_alert %} task-alert-border{% endif %}" draggable="true"
                 data-item-id="{{ task.id }}" data-item-type="task"
+                data-created-at="{{ task.created_at|default('') }}"
+                data-last-commented-at="{{ task.comments[-1].timestamp if task.comments else '' }}"
                 onclick="viewComments('task', '{{ task.id }}', '{{ task.title }}')"
                 {% if needs_alert %}title="No comment activity in {{ alert_days }}+ days"{% endif %}>
                 <div class="item-card-header">
@@ -96,7 +110,9 @@
                 {% endif %}
             {% endif %}
             <div class="item-card project-card" draggable="true" data-item-id="{{ project.id }}"
-                data-item-type="project" onclick="window.location.href='/project/{{ project.id }}'"
+                data-item-type="project" data-created-at="{{ project.created_at|default('') }}"
+                data-last-commented-at="{{ project.last_commented_at|default('') }}"
+                onclick="window.location.href='/project/{{ project.id }}'"
                 {% if proj_bg %}style="background-color: {{ proj_bg }}; border-left-color: transparent;"{% endif %}>
                 <div class="item-card-header">
                     <div style="flex: 1; min-width: 0;">
@@ -142,6 +158,8 @@
             {% endif %}
             <div class="item-card recur-{{ rem.recurrence.lower() }}" draggable="true"
                 data-item-id="{{ rem.id }}" data-item-type="reminder"
+                data-created-at="{{ rem.created_at|default('') }}"
+                data-last-commented-at="{{ rem.comments[-1].timestamp if rem.comments else '' }}"
                 onclick="viewComments('reminder', '{{ rem.id }}', '{{ rem.title|replace('\'', '\\\'') }}')"
                 {% if rem_bg %}style="background-color: {{ rem_bg }}; border-left-color: transparent;"{% endif %}>
                 <div class="item-card-header">
