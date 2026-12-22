@@ -71,6 +71,22 @@ def _reminder_alert_color(reminder, colors):
         return colors.get("nearing_2_weeks", "#F4C430")
     return ""
 
+def _latest_project_comment(project):
+    """Return the newest comment timestamp from a project's task tree."""
+    timestamps = []
+
+    def collect(tasks):
+        for task in tasks or []:
+            timestamps.extend(
+                comment.get("timestamp")
+                for comment in task.get("task_comments", [])
+                if comment.get("timestamp")
+            )
+            collect(task.get("subtasks", []))
+
+    collect(project.get("tasks", []))
+    return max(timestamps) if timestamps else ""
+
 @app.context_processor
 def inject_reminder_flash():
     settings = data_manager.get_settings()
@@ -485,6 +501,9 @@ def dashboard():
     all_tasks = data_manager.get_all_tasks()
     active_tasks = data_manager.get_active_tasks()
     all_projects = data_manager.get_all_projects()
+    for project in all_projects:
+        # This is a derived display value; it is not persisted with the project.
+        project["last_commented_at"] = _latest_project_comment(project)
     projects = [p for p in all_projects if p.get('status') != 'Completed']
     all_reminders = data_manager.get_all_reminders()
     user_name = data_manager.get_user_name()
