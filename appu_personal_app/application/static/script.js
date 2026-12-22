@@ -1886,8 +1886,9 @@ function restoreDashboardOrder() {
     });
 }
 
-function applyDashboardSort(sortBy) {
+function applyDashboardSort(sortBy, direction = 'descending') {
     const lists = document.querySelectorAll('.task-list, .reminder-list, .project-list');
+    const directionMultiplier = direction === 'ascending' ? 1 : -1;
     const getTime = (value) => {
         if (!value) return null;
         const time = Date.parse(value);
@@ -1906,12 +1907,12 @@ function applyDashboardSort(sortBy) {
                 if (aPrimary === null && bPrimary !== null) return 1;
                 if (aPrimary !== null && bPrimary === null) return -1;
             } else if (aPrimary !== bPrimary) {
-                return bPrimary - aPrimary;
+                return (aPrimary - bPrimary) * directionMultiplier;
             }
 
             const aCreated = getTime(a.dataset.createdAt) || 0;
             const bCreated = getTime(b.dataset.createdAt) || 0;
-            return bCreated - aCreated;
+            return (aCreated - bCreated) * directionMultiplier;
         });
         items.forEach(item => list.appendChild(item));
     });
@@ -1919,10 +1920,13 @@ function applyDashboardSort(sortBy) {
 
 function initializeDashboardSort() {
     const toggle = document.getElementById('dashboardSortToggle');
-    if (!toggle) return;
+    const directionToggle = document.getElementById('dashboardSortDirectionToggle');
+    if (!toggle || !directionToggle) return;
 
     const savedSort = localStorage.getItem('dashboardSort') || 'created';
     const initialSort = savedSort === 'last-commented' ? 'last-commented' : 'created';
+    const savedDirection = localStorage.getItem('dashboardSortDirection') || 'descending';
+    const initialDirection = savedDirection === 'ascending' ? 'ascending' : 'descending';
     const updateToggle = (sortBy) => {
         const isCommented = sortBy === 'last-commented';
         toggle.textContent = isCommented ? 'Sort: Last commented' : 'Sort: Creation date';
@@ -1930,13 +1934,27 @@ function initializeDashboardSort() {
         toggle.setAttribute('title', isCommented ? 'Sort by creation date' : 'Sort by last commented');
     };
 
+    const updateDirectionToggle = (direction) => {
+        const isAscending = direction === 'ascending';
+        directionToggle.textContent = isAscending ? '↑ Ascending' : '↓ Descending';
+        directionToggle.setAttribute('aria-pressed', String(isAscending));
+        directionToggle.setAttribute('title', isAscending ? 'Sort descending' : 'Sort ascending');
+    };
+
     updateToggle(initialSort);
-    applyDashboardSort(initialSort);
+    updateDirectionToggle(initialDirection);
+    applyDashboardSort(initialSort, initialDirection);
     toggle.addEventListener('click', () => {
         const nextSort = toggle.getAttribute('aria-pressed') === 'true' ? 'created' : 'last-commented';
         localStorage.setItem('dashboardSort', nextSort);
         updateToggle(nextSort);
-        applyDashboardSort(nextSort);
+        applyDashboardSort(nextSort, directionToggle.getAttribute('aria-pressed') === 'true' ? 'ascending' : 'descending');
+    });
+    directionToggle.addEventListener('click', () => {
+        const nextDirection = directionToggle.getAttribute('aria-pressed') === 'true' ? 'descending' : 'ascending';
+        localStorage.setItem('dashboardSortDirection', nextDirection);
+        updateDirectionToggle(nextDirection);
+        applyDashboardSort(toggle.getAttribute('aria-pressed') === 'true' ? 'last-commented' : 'created', nextDirection);
     });
 }
 
