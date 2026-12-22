@@ -808,6 +808,43 @@ textarea:focus {
     gap: 2rem;
 }
 
+.dashboard-sort-control {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 1.25rem;
+    padding: 0.7rem 0.9rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+.dashboard-sort-label {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.dashboard-sort-control label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dashboard-sort-control input {
+    accent-color: var(--primary-color);
+}
+
+@media (max-width: 560px) {
+    .dashboard-sort-control {
+        flex-wrap: wrap;
+        gap: 0.55rem 0.85rem;
+    }
+}
+
 .section-container {
     width: 100%;
 }

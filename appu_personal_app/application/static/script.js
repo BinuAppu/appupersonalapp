@@ -1809,6 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // --- Drag and Drop Logic ---
 document.addEventListener('DOMContentLoaded', () => {
     restoreDashboardOrder();
+    initializeDashboardSort();
     enableDragAndDrop();
 });
 
@@ -1882,6 +1883,55 @@ function restoreDashboardOrder() {
                 }
             }
         }
+    });
+}
+
+function applyDashboardSort(sortBy) {
+    const lists = document.querySelectorAll('.task-list, .reminder-list, .project-list');
+    const getTime = (value) => {
+        if (!value) return null;
+        const time = Date.parse(value);
+        return Number.isNaN(time) ? null : time;
+    };
+
+    lists.forEach(list => {
+        const items = Array.from(list.querySelectorAll('.item-card'));
+        items.sort((a, b) => {
+            const key = sortBy === 'last-commented' ? 'lastCommentedAt' : 'createdAt';
+            const aPrimary = getTime(a.dataset[key]);
+            const bPrimary = getTime(b.dataset[key]);
+
+            // Items without comments go to the end in "Last commented" mode.
+            if (aPrimary === null || bPrimary === null) {
+                if (aPrimary === null && bPrimary !== null) return 1;
+                if (aPrimary !== null && bPrimary === null) return -1;
+            } else if (aPrimary !== bPrimary) {
+                return bPrimary - aPrimary;
+            }
+
+            const aCreated = getTime(a.dataset.createdAt) || 0;
+            const bCreated = getTime(b.dataset.createdAt) || 0;
+            return bCreated - aCreated;
+        });
+        items.forEach(item => list.appendChild(item));
+    });
+}
+
+function initializeDashboardSort() {
+    const controls = document.querySelectorAll('input[name="dashboardSort"]');
+    if (!controls.length) return;
+
+    const savedSort = localStorage.getItem('dashboardSort') || 'created';
+    const selected = Array.from(controls).find(control => control.value === savedSort) || controls[0];
+    selected.checked = true;
+    applyDashboardSort(selected.value);
+
+    controls.forEach(control => {
+        control.addEventListener('change', () => {
+            if (!control.checked) return;
+            localStorage.setItem('dashboardSort', control.value);
+            applyDashboardSort(control.value);
+        });
     });
 }
 
