@@ -1918,20 +1918,25 @@ function applyDashboardSort(sortBy) {
 }
 
 function initializeDashboardSort() {
-    const controls = document.querySelectorAll('input[name="dashboardSort"]');
-    if (!controls.length) return;
+    const toggle = document.getElementById('dashboardSortToggle');
+    if (!toggle) return;
 
     const savedSort = localStorage.getItem('dashboardSort') || 'created';
-    const selected = Array.from(controls).find(control => control.value === savedSort) || controls[0];
-    selected.checked = true;
-    applyDashboardSort(selected.value);
+    const initialSort = savedSort === 'last-commented' ? 'last-commented' : 'created';
+    const updateToggle = (sortBy) => {
+        const isCommented = sortBy === 'last-commented';
+        toggle.textContent = isCommented ? 'Sort: Last commented' : 'Sort: Creation date';
+        toggle.setAttribute('aria-pressed', String(isCommented));
+        toggle.setAttribute('title', isCommented ? 'Sort by creation date' : 'Sort by last commented');
+    };
 
-    controls.forEach(control => {
-        control.addEventListener('change', () => {
-            if (!control.checked) return;
-            localStorage.setItem('dashboardSort', control.value);
-            applyDashboardSort(control.value);
-        });
+    updateToggle(initialSort);
+    applyDashboardSort(initialSort);
+    toggle.addEventListener('click', () => {
+        const nextSort = toggle.getAttribute('aria-pressed') === 'true' ? 'created' : 'last-commented';
+        localStorage.setItem('dashboardSort', nextSort);
+        updateToggle(nextSort);
+        applyDashboardSort(nextSort);
     });
 }
 
